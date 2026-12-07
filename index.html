@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>College Academic Book Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f7f9fa;
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    /* Search, filter aur cart ka container */
+    .filter-box {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input, select, button {
+      padding: 7px 10px;
+      font-size: 14px;
+      margin: 4px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+    }
+
+    button {
+      background-color: #0056b3;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+
+    button:hover {
+      background-color: #004085;
+    }
+
+    /* Clean basic table styling */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #343a40;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>College Academic Book Store &amp; Study Material</h2>
+
+  <div class="filter-box">
+    <input type="text" id="myInput" onkeyup="searchBook()" placeholder="Search book or subject...">
+
+    <select id="mySem" onchange="searchBook()">
+      <option value="All">All Semesters</option>
+      <option value="Sem 1">Sem 1</option>
+      <option value="Sem 2">Sem 2</option>
+      <option value="Sem 3">Sem 3</option>
+    </select>
+
+    <button onclick="viewCart()">View Cart (<span id="count">0</span>)</button>
+  </div>
+
+  <table id="bookTable">
+    <thead>
+      <tr>
+        <th>Book / Material Name</th>
+        <th>Semester</th>
+        <th>Type</th>
+        <th>Price</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+    </tbody>
+  </table>
+
+  <script>
+    // 1. Basic Data Arrays
+    var titles = [
+      "Programming in C",
+      "Engineering Math 1",
+      "Data Structures Notes",
+      "OOP with C++",
+      "DBMS Notes"
+    ];
+    var sems = ["Sem 1", "Sem 1", "Sem 2", "Sem 2", "Sem 3"];
+    var types = ["Book", "Book", "Notes", "Book", "Notes"];
+    var prices = [350, 400, 0, 450, 0];
+
+    // 2. Cart Variables
+    var cartItems = [];
+    var cartTotal = 0;
+
+    // 3. Table Rows Generate Karne Ka Function
+    function makeRow(i) {
+      var priceText = (prices[i] == 0) ? "Free" : "Rs. " + prices[i];
+
+      var row = "<tr>";
+      row += "<td>" + titles[i] + "</td>";
+      row += "<td>" + sems[i] + "</td>";
+      row += "<td>" + types[i] + "</td>";
+      row += "<td>" + priceText + "</td>";
+      row += "<td><button onclick='addItem(" + i + ")'>Add</button></td>";
+      row += "</tr>";
+
+      return row;
+    }
+
+    // 4. Initial Display
+    function showData() {
+      var tbody = document.getElementById("tableBody");
+      var html = "";
+
+      for (var i = 0; i < titles.length; i++) {
+        html += makeRow(i);
+      }
+
+      tbody.innerHTML = html;
+    }
+
+    // 5. Filter & Search
+    function searchBook() {
+      var input = document.getElementById("myInput").value.toLowerCase();
+      var sem = document.getElementById("mySem").value;
+      var tbody = document.getElementById("tableBody");
+      var html = "";
+
+      for (var i = 0; i < titles.length; i++) {
+        var bookName = titles[i].toLowerCase();
+        var bookSem = sems[i];
+
+        var nameMatch = bookName.indexOf(input) > -1;
+        var semMatch = (sem == "All") || (bookSem == sem);
+
+        if (nameMatch && semMatch) {
+          html += makeRow(i);
+        }
+      }
+
+      if (html == "") {
+        html = "<tr><td colspan='5' style='text-align:center;'>No matching records found.</td></tr>";
+      }
+
+      tbody.innerHTML = html;
+    }
+
+    // 6. Add Item to Cart
+    function addItem(index) {
+      cartItems.push(titles[index]);
+      cartTotal = cartTotal + prices[index];
+
+      document.getElementById("count").innerHTML = cartItems.length;
+      alert(titles[index] + " added to cart!");
+    }
+
+    // 7. Cart Alert Popup
+    function viewCart() {
+      if (cartItems.length == 0) {
+        alert("Cart is empty!");
+        return;
+      }
+
+      var list = "Selected Items:\n";
+      for (var i = 0; i < cartItems.length; i++) {
+        list += "- " + cartItems[i] + "\n";
+      }
+      list += "\nTotal: Rs. " + cartTotal;
+
+      alert(list);
+    }
+
+    // Run on page load
+    showData();
+  </script>
+
+</body>
+</html>
